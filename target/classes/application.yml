@@ -1,0 +1,58 @@
+# ============================================================
+# Spring Boot 配置文件（相当于前端的 .env + vite.config.js）
+# ============================================================
+# YAML 格式：用缩进表示层级，注意冒号后面要有空格
+# 同名文件还有 application.properties（properties 格式），功能一样
+
+# ==================== 服务配置 ====================
+server:
+  port: 8080    # HTTP 服务监听端口
+                # 相当于前端 Vite 的 server.port（默认 5173）
+                # 启动后访问 http://localhost:8080
+
+spring:
+  application:
+    name: student-demo    # 应用名称，主要用于日志标识和微服务注册
+
+  # ==================== 数据源配置 ====================
+  datasource:
+    # H2 内存数据库连接地址
+    # 【前端类比】相当于用 localStorage / mock 数据，重启后数据清空，适合开发学习
+    #
+    # 地址拆解：
+    #   jdbc:h2:mem:studentdb   —— H2 内存模式，数据库名 studentdb
+    #   DB_CLOSE_DELAY=-1       —— 只要应用活着，数据库连接就不关闭（避免内存库被提前销毁）
+    #   DB_CLOSE_ON_EXIT=FALSE  —— JVM 退出时不显式关闭
+    #
+    # 【换成 MySQL 的写法】
+    #   url: jdbc:mysql://localhost:3306/studentdb?useSSL=false&serverTimezone=Asia/Shanghai
+    #   driver-class-name: com.mysql.cj.jdbc.Driver
+    #   username: root
+    #   password: 123456
+    url: jdbc:h2:mem:studentdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver   # 数据库驱动类（JDBC 规范，告诉 Java 用哪个驱动连数据库）
+    username: sa                       # H2 默认用户名
+    password:                          # H2 默认空密码
+
+  # ==================== H2 可视化控制台 ====================
+  h2:
+    console:
+      enabled: true           # 开启 Web 版数据库管理界面
+                              # 相当于 Navicat / phpMyAdmin / DBeaver 的极简版
+      path: /h2-console       # 访问路径：http://localhost:8080/h2-console
+                              # 登录信息直接用上面 datasource 的配置
+
+  # ==================== JPA / Hibernate 配置 ====================
+  jpa:
+    hibernate:
+      # 自动建表策略（根据 @Entity 实体类自动维护数据库表结构）
+      #   create      —— 每次启动删表重建（测试用，数据会丢）
+      #   update      —— 启动时对比实体类和表结构，自动新增字段（开发常用，推荐）
+      #   validate    —— 只校验不修改（生产常用，实体类和表结构不一致就报错）
+      #   none        —— 什么都不做
+      ddl-auto: update
+    show-sql: true            # 在控制台打印实际执行的 SQL
+                              # 【前端类比】相当于 Chrome DevTools 的 Network 面板看请求
+    properties:
+      hibernate:
+        format_sql: true      # 格式化打印的 SQL（自动换行缩进，更好看）

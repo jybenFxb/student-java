@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  Maven 配置文件（相当于前端的 package.json）
+  ============================================================
+
+  【前端类比】
+    package.json          →  pom.xml
+    npm install           →  mvn install（或 IDEA 自动下载）
+    npm run dev           →  mvn spring-boot:run
+    node_modules/         →  ~/.m2/repository/（本地仓库）
+    package-lock.json     →  Maven 自动管理依赖版本
+
+  【XML 结构说明】
+    <project> 根标签，xmlns 是命名空间（固定写法，不用管）
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      继承 Spring Boot 官方父 POM
+      【作用】自动管理所有 Spring Boot 相关依赖的版本号
+             类似前端的 "extends": "@vue/tsconfig" 继承一套配置
+      【好处】下面引入依赖时不用写版本号，Spring Boot 帮你选好了兼容版本
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- 项目自身坐标（相当于 package.json 的 name + version） -->
+    <groupId>com.example</groupId>          <!-- 组织/公司标识（相当于 npm 的 scope @xxx） -->
+    <artifactId>student-demo</artifactId>   <!-- 项目名称 -->
+    <version>1.0.0</version>
+    <name>student-demo</name>
+    <description>Student CRUD demo project</description>
+
+    <!-- 项目属性（相当于 package.json 的 engines） -->
+    <properties>
+        <java.version>17</java.version>     <!-- 指定 Java 版本，Spring Boot 3.x 最低要求 17 -->
+    </properties>
+
+    <!--
+      依赖列表（相当于 package.json 的 dependencies）
+      每个 dependency 三个要素：groupId + artifactId + version（版本可省略，继承父 POM）
+    -->
+    <dependencies>
+        <!--
+          Web 依赖：内嵌 Tomcat + Spring MVC
+          【包含】spring-web、spring-webmvc、tomcat、jackson（JSON 序列化）
+          【前端类比】相当于 npm install express + cors + body-parser
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+          JPA 依赖：ORM 框架（对象关系映射）
+          【包含】Hibernate（JPA 实现）、Spring Data JPA、JDBC
+          【前端类比】相当于 npm install prisma 或 typeorm 或 sequelize
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+          H2 内存数据库
+          【scope=runtime】编译时不需要，运行时才加载（驱动类）
+          【前端类比】相当于用 lowdb / SQLite 做本地开发，不用装 MySQL
+        -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          参数校验依赖：提供 @NotBlank、@NotNull 等注解
+          【前端类比】相当于 npm install zod 或 joi 或 async-validator
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+          Lombok：通过注解自动生成 getter/setter/构造函数等模板代码
+          【optional=true】不会传递给依赖本项目的其他项目
+          【前端类比】相当于 babel 插件 / TypeScript 装饰器，编译期增强代码
+          【注意】IDEA 需要安装 Lombok 插件才能识别这些注解（新版 IDEA 已内置）
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <!-- 构建配置（相当于 package.json 的 scripts + build 配置） -->
+    <build>
+        <plugins>
+            <!--
+              Spring Boot Maven 插件
+              【作用】
+                mvn spring-boot:run   —— 启动项目（相当于 npm run dev）
+                mvn package           —— 打包成可执行 jar（相当于 npm run build）
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
